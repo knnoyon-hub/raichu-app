@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Raichu — আমার AI কাগজ অ্যাসিস্ট্যান্ট</title>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg-dark: #05020a;
+      --neon-purple: #a855f7;
+      --neon-violet: #c084fc;
+      --neon-glow: rgba(168, 85, 247, 0.55);
+      --panel-bg: rgba(18, 7, 36, 0.78);
+      --text-light: #f5f3ff;
+      --text-muted: #c4b5fd;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 50% 25%, rgba(139, 92, 246, 0.22), transparent 60%),
+        repeating-radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.06) 0px, rgba(168, 85, 247, 0.06) 2px, transparent 2px, transparent 18px);
+      color: var(--text-light);
+      margin: 0;
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 620px;
+      margin: auto;
+    }
+
+    /* নিয়ন পার্পল হলোগ্রাফিক ফ্রেম */
+    .cyber-frame {
+      position: relative;
+      background: var(--panel-bg);
+      border-top: 3px solid var(--neon-violet);
+      border-bottom: 3px solid var(--neon-violet);
+      border-left: 1px solid rgba(192, 132, 252, 0.45);
+      border-right: 1px solid rgba(192, 132, 252, 0.45);
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow:
+        0 0 18px var(--neon-glow),
+        inset 0 0 24px rgba(147, 51, 234, 0.25);
+      overflow: hidden;
+    }
+
+    .cyber-frame::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(192, 132, 252, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(192, 132, 252, 0.08) 1px, transparent 1px);
+      background-size: 22px 22px;
+      pointer-events: none;
+    }
+
+    .cyber-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .welcome-banner {
+      background: linear-gradient(90deg, rgba(88, 28, 135, 0.75), rgba(147, 51, 234, 0.45), rgba(88, 28, 135, 0.75));
+      border: 1px solid rgba(216, 180, 254, 0.5);
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.4);
+      text-align: center;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 20px;
+      color: #f3e8ff;
+      text-shadow: 0 0 10px rgba(192, 132, 252, 0.7);
+    }
+
+    .sub-badge {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-refresh {
+      background: rgba(126, 34, 206, 0.45);
+      border: 1px solid var(--neon-violet);
+      color: #f5f3ff;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 0 10px rgba(168, 85, 247, 0.3);
+    }
+
+    .btn-lock {
+      background: rgba(30, 14, 54, 0.85);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      color: #f5f3ff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* লক স্ক্রিন */
+    #lockScreen {
+      text-align: center;
+      padding: 14px 6px;
+    }
+
+    #lockScreen input {
+      width: 100%;
+      max-width: 280px;
+      padding: 12px;
+      margin-top: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--neon-violet);
+      background: rgba(10, 4, 22, 0.9);
+      color: #fff;
+      font-size: 16px;
+      text-align: center;
+      box-shadow: inset 0 0 10px rgba(168, 85, 247, 0.25);
+    }
+
+    #lockScreen button {
+      margin-top: 12px;
+      padding: 11px 24px;
+      border: 1px solid #e9d5ff;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #7e22ce, #a855f7);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(168, 85, 247, 0.55);
+    }
+
+    #lockError {
+      color: #fda4af;
+      font-size: 13px;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+
+    /* মূল অ্যাপ */
+    #mainApp {
+      display: none;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 85px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(192, 132, 252, 0.55);
+      background: rgba(9, 3, 20, 0.85);
+      color: #fff;
+      font-size: 15px;
+      resize: vertical;
+      box-shadow: inset 0 0 12px rgba(147, 51, 234, 0.25);
+    }
+
+    textarea:focus, input:focus {
+      outline: none;
+      border-color: #e9d5ff;
+      box-shadow: 0 0 12px rgba(192, 132, 252, 0.5);
+    }
+
+    /* ছবি আপলোড সেকশন */
+    .img-upload-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px dashed rgba(192, 132, 252, 0.65);
+      background: rgba(14, 5, 30, 0.65);
+    }
+
+    .img-upload-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-img {
+      background: rgba(126, 34, 206, 0.45);
+      border: 1px solid var(--neon-violet);
+      color: #f5f3ff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-clear-img {
+      background: rgba(153, 27, 27, 0.5);
+      border: 1px solid #fca5a5;
+      color: #fee2e2;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+
+    #imagePreview {
+      display: none;
+      margin-top: 10px;
+      max-width: 100%;
+      max-height: 210px;
+      border-radius: 8px;
+      border: 1px solid rgba(216, 180, 254, 0.5);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-ask, .btn-dl {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    .btn-ask {
+      background: linear-gradient(135deg, #6b21a8, #a855f7);
+      border: 1px solid #e9d5ff;
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.45);
+    }
+
+    .btn-dl {
+      background: linear-gradient(135deg, #047857, #10b981);
+      border: 1px solid #a7f3d0;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+    }
+
+    #status {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+      min-height: 18px;
+    }
+
+    /* একদম পরিষ্কার সাদা কাগজ (কোনো দাগ বা বর্ডার দাগ নেই) */
+    #paper-wrapper {
+      margin-top: 18px;
+      display: none;
+    }
+
+    #paper {
+      background: #ffffff;
+      color: #111827;
+      padding: 28px 24px;
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      line-height: 1.75;
+      font-size: 16px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="cyber-frame">
+      <div class="cyber-content">
+        <!-- ওপেন করার সাথে সাথে নাম ধরে ওয়েলকাম -->
+        <div class="welcome-banner" id="welcomeBanner"></div>
+
+        <!-- পাসওয়ার্ড লক স্ক্রিন -->
+        <div id="lockScreen">
+          <h3 id="lockWelcomeText" style="margin: 0 0 6px 0; color: #f3e8ff;"></h3>
+          <p style="font-size: 14px; color: var(--text-muted); margin: 0;">
+            <strong>Raichu</strong> অ্যাসিস্ট্যান্ট খুলতে পাসওয়ার্ড দিন
+          </p>
+          <input type="password" id="passInput" placeholder="পাসওয়ার্ড লিখুন" />
+          <br />
+          <button onclick="unlockApp()">আনলক করুন</button>
+          <div id="lockError"></div>
+        </div>
+
+        <!-- মূল অ্যাপ -->
+        <div id="mainApp">
+          <div class="top-bar">
+            <div>
+              <h2 id="assistantTitle"></h2>
+              <div class="sub-badge" id="assistantSub"></div>
+            </div>
+            <div class="top-actions">
+              <button class="btn-refresh" onclick="refreshApp()">🔄 রিফ্রেশ</button>
+              <button class="btn-lock" onclick="lockApp()">🔒 লক</button>
+            </div>
+          </div>
+
+          <textarea id="questionInput" placeholder="প্রশ্ন লিখুন অথবা নিচে ছবির প্রশ্ন সিলেক্ট করুন..."></textarea>
+
+          <!-- ছবি আপলোড অপশন -->
+          <div class="img-upload-box">
+            <div class="img-upload-top">
+              <button type="button" class="btn-img" onclick="document.getElementById('imageInput').click()">
+                🖼️ ছবি সিলেক্ট করুন
+              </button>
+              <button type="button" class="btn-clear-img" id="clearImgBtn" onclick="clearImage()">
+                ✕ ছবি বাদ দিন
+              </button>
+            </div>
+            <input type="file" id="imageInput" accept="image/*" style="display:none;" onchange="handleImageSelect(event)" />
+            <img id="imagePreview" alt="সিলেক্ট করা ছবি" />
+          </div>
+
+          <div class="btn-row">
+            <button class="btn-ask" id="askBtn" onclick="askAI()">উত্তর লিখুন</button>
+            <button class="btn-dl" id="dlBtn" onclick="downloadImage()" style="display:none;">JPG ডাউনলোড</button>
+          </div>
+
+          <div id="status"></div>
+
+          <div id="paper-wrapper">
+            <div id="paper">
+              <div id="paperA"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== আপনার সেটিংস ======
+    const API_KEY = "AQ.Ab8RN6LNFm7CMSxay-3oWtFIYtFiwpqQ5ymBHbOJtbb8kJJn7Q";
+    const APP_PASSWORD = "130414130414";
+    const USER_NAME = "KN NOYON";
+    const ASSISTANT_NAME = "Raichu";
+    const POWERED_BY_TEXT = "Powered By Blaze Force";
+    const MODEL_NAME = "gemini-3.5-flash-lite";
+    // ===========================
+
+    let selectedImageBase64 = null;
+    let selectedImageMimeType = null;
+
+    function initAppBranding() {
+      document.title = `${ASSISTANT_NAME} — আমার AI কাগজ অ্যাসিস্ট্যান্ট`;
+      document.getElementById("welcomeBanner").textContent = `👋 ওয়েলকাম, ${USER_NAME}!`;
+      document.getElementById("lockWelcomeText").textContent = `🔐 স্বাগতম, ${USER_NAME}`;
+      document.getElementById("assistantTitle").textContent = `⚡ ${ASSISTANT_NAME}`;
+      document.getElementById("assistantSub").textContent = `${POWERED_BY_TEXT} • ব্যক্তিগত কাগজ অ্যাসিস্ট্যান্ট`;
+    }
+
+    initAppBranding();
+
+    function handleImageSelect(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      selectedImageMimeType = file.type || "image/jpeg";
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const dataUrl = e.target.result;
+        selectedImageBase64 = dataUrl.split(",")[1];
+        const preview = document.getElementById("imagePreview");
+        preview.src = dataUrl;
+        preview.style.display = "block";
+        document.getElementById("clearImgBtn").style.display = "inline-block";
+        document.getElementById("status").textContent = "ছবি যুক্ত হয়েছে। উত্তর লিখুন বাটনে চাপুন।";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearImage() {
+      selectedImageBase64 = null;
+      selectedImageMimeType = null;
+      document.getElementById("imageInput").value = "";
+      const preview = document.getElementById("imagePreview");
+      preview.src = "";
+      preview.style.display = "none";
+      document.getElementById("clearImgBtn").style.display = "none";
+    }
+
+    function cleanOutputText(text) {
+      return text
+        .replace(/\*\*/g, "")
+        .replace(/\*/g, "")
+        .replace(/`/g, "")
+        .replace(/^#+\s*/gm, "")
+        .replace(/\$/g, "")
+        .trim();
+    }
+
+    function refreshApp() {
+      document.getElementById("questionInput").value = "";
+      clearImage();
+      document.getElementById("paperA").textContent = "";
+      document.getElementById("paper-wrapper").style.display = "none";
+      document.getElementById("dlBtn").style.display = "none";
+      document.getElementById("status").textContent = "নতুন প্রশ্নের জন্য প্রস্তুত!";
+      document.getElementById("questionInput").focus();
+    }
+
+    function unlockApp() {
+      const entered = document.getElementById("passInput").value;
+      const errEl = document.getElementById("lockError");
+
+      if (entered === APP_PASSWORD) {
+        document.getElementById("lockScreen").style.display = "none";
+        document.getElementById("mainApp").style.display = "block";
+        document.getElementById("passInput").value = "";
+        errEl.textContent = "";
+      } else {
+        errEl.textContent = "ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।";
+      }
+    }
+
+    function lockApp() {
+      document.getElementById("mainApp").style.display = "none";
+      document.getElementById("lockScreen").style.display = "block";
+      document.getElementById("passInput").value = "";
+    }
+
+    async function askAI() {
+      const q = document.getElementById("questionInput").value.trim();
+      const statusEl = document.getElementById("status");
+      const askBtn = document.getElementById("askBtn");
+      const dlBtn = document.getElementById("dlBtn");
+      const wrapper = document.getElementById("paper-wrapper");
+      const paperA = document.getElementById("paperA");
+
+      if (!q && !selectedImageBase64) {
+        statusEl.textContent = "প্রশ্ন লিখুন অথবা একটি ছবি সিলেক্ট করুন।";
+        return;
+      }
+      if (!API_KEY || API_KEY === "YOUR_GEMINI_API_KEY") {
+        statusEl.textContent = "কোডে আপনার Gemini API Key বসান।";
+        return;
+      }
+
+      askBtn.disabled = true;
+      dlBtn.style.display = "none";
+      statusEl.textContent = `${ASSISTANT_NAME} কাগজে উত্তর লিখছে...`;
+
+      const systemPrompt = `You are ${ASSISTANT_NAME}. Provide a thorough, accurate, and helpful answer addressing everything the user asks, including details from any attached image. Write in the same language as the user's question. Start directly with the answer without introductory chat or sign-offs, and avoid markdown symbols (*, #, **, \`, $).`;
+
+      const parts = [];
+      if (selectedImageBase64) {
+        parts.push({
+          inlineData: {
+            mimeType: selectedImageMimeType,
+            data: selectedImageBase64
+          }
+        });
+      }
+      parts.push({
+        text: q || "ছবিতে থাকা বিষয় বা প্রশ্নের যথাযথ উত্তর দিন।"
+      });
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(API_KEY)}`;
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: systemPrompt }]
+            },
+            contents: [{ parts }]
+          })
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error?.message || "API থেকে রেসপন্স আসেনি।");
+        }
+
+        const rawAnswer =
+          data.candidates?.[0]?.content?.parts
+            ?.map((p) => p.text || "")
+            .join("")
+            .trim() || "কোনো উত্তর পাওয়া যায়নি।";
+
+        paperA.textContent = cleanOutputText(rawAnswer);
+        wrapper.style.display = "block";
+        dlBtn.style.display = "block";
+        statusEl.textContent = "প্রস্তুত!";
+      } catch (err) {
+        statusEl.textContent = "সমস্যা হয়েছে: " + err.message;
+      } finally {
+        askBtn.disabled = false;
+      }
+    }
+
+    async function downloadImage() {
+      const paperEl = document.getElementById("paper");
+      const statusEl = document.getElementById("status");
+      statusEl.textContent = "JPG ইমেজ তৈরি হচ্ছে...";
+
+      const canvas = await html2canvas(paperEl, { scale: 2, backgroundColor: "#ffffff" });
+      const link = document.createElement("a");
+      link.download = "raichu-paper-answer.jpg";
+      link.href = canvas.toDataURL("image/jpeg", 0.92);
+      link.click();
+      statusEl.textContent = "JPG ডাউনলোড শুরু হয়েছে।";
+    }
+  </script>
+</body>
+</html>
