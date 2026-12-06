@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Raichu AI Assistant</title>
+  <style>
+    :root {
+      --bg-main: #0b0914;
+      --bg-card: #151226;
+      --bg-input: #1e1a36;
+      --accent: #8b5cf6;
+      --accent-glow: rgba(139, 92, 246, 0.35);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: #2d274d;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Header */
+    header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #8b5cf6, #ec4899);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 16px;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .brand-info h1 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .status-dot {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--danger);
+    }
+
+    .dot.active {
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Chat Area */
+    #chat-box {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .msg {
+      max-width: 85%;
+      padding: 12px 15px;
+      border-radius: 16px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #7c3aed, #6d28d9);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.error {
+      align-self: center;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--danger);
+      color: #fca5a5;
+      font-size: 13px;
+      text-align: center;
+      max-width: 95%;
+    }
+
+    /* Input Area */
+    .input-area {
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    textarea {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 14px;
+      color: var(--text-main);
+      font-size: 14.5px;
+      resize: none;
+      max-height: 110px;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    #send-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 11px 16px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    #send-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Modal for API Key */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 400px;
+      padding: 20px;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal h2 {
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+
+    .modal p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    .modal input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .modal input:focus {
+      border-color: var(--accent);
+    }
+
+    #key-status {
+      font-size: 12.5px;
+      margin-bottom: 14px;
+      min-height: 18px;
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-test {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .btn-save {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-close {
+      background: var(--bg-input);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="avatar">R</div>
+      <div class="brand-info">
+        <h1>Raichu AI</h1>
+        <div class="status-dot">
+          <span class="dot" id="status-dot"></span>
+          <span id="status-text">API Key সেট করা নেই</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="clearChat()" title="চ্যাট মুছুন">🗑️</button>
+      <button class="icon-btn" onclick="openKeyModal()">⚙️ API Key</button>
+    </div>
+  </header>
+
+  <div id="chat-box">
+    <div class="msg bot">হ্যালো! আমি **Raichu**, তোমার পার্সোনাল AI অ্যাসিস্ট্যান্ট। 
+শুরু করতে ওপরের **⚙️ API Key** বাটনে চেপে তোমার Gemini API Key (`AIza...`) সেভ ও টেস্ট করে নাও!</div>
+  </div>
+
+  <div class="input-area">
+    <textarea id="user-input" rows="1" placeholder="এখানে তোমার প্রশ্ন লেখো..." onkeydown="handleEnter(event)"></textarea>
+    <button id="send-btn" onclick="sendMessage()">পাঠাও</button>
+  </div>
+
+  <!-- API Key Settings Modal -->
+  <div class="modal-backdrop" id="key-modal">
+    <div class="modal">
+      <h2>🔑 Gemini API Key সেটআপ</h2>
+      <p>Google AI Studio থেকে পাওয়া <b>AIza...</b> দিয়ে শুরু হওয়া API Key এখানে পেস্ট করো। এটি শুধু তোমার ফোনেই সেভ থাকবে।</p>
+      <input type="text" id="api-key-input" placeholder="AIzaSy..." autocomplete="off" />
+      <div id="key-status"></div>
+      <div class="modal-btns">
+        <button class="btn btn-close" onclick="closeKeyModal()">বন্ধ করো</button>
+        <button class="btn btn-test" onclick="testApiKey()">🧪 টেস্ট করো</button>
+        <button class="btn btn-save" onclick="saveApiKey()">✅ সেভ করো</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "raichu_gemini_api_key";
+    // স্থিতিশীল ও ফ্রি টিয়ারে সাপোর্টেড মডেল
+    const MODEL_NAME = "gemini-3.5-flash-lite";
+
+    let chatHistory = [];
+
+    const chatBox = document.getElementById("chat-box");
+    const userInput = document.getElementById("user-input");
+    const sendBtn = document.getElementById("send-btn");
+    const keyModal = document.getElementById("key-modal");
+    const apiKeyInput = document.getElementById("api-key-input");
+    const keyStatus = document.getElementById("key-status");
+    const statusDot = document.getElementById("status-dot");
+    const statusText = document.getElementById("status-text");
+
+    // পেজ লোড হলে সেভ করা কী চেক করা
+    window.addEventListener("DOMContentLoaded", () => {
+      updateStatusUI();
+    });
+
+    function getSavedKey() {
+      return (localStorage.getItem(STORAGE_KEY) || "").trim();
+    }
+
+    function updateStatusUI() {
+      const key = getSavedKey();
+      if (key && key.startsWith("AIza")) {
+        statusDot.classList.add("active");
+        statusText.textContent = "কানেক্টেড (" + key.slice(0, 6) + "..." + key.slice(-4) + ")";
+      } else {
+        statusDot.classList.remove("active");
+        statusText.textContent = "API Key সেট করা নেই";
+      }
+    }
+
+    function openKeyModal() {
+      apiKeyInput.value = getSavedKey();
+      keyStatus.textContent = "";
+      keyModal.classList.add("open");
+    }
+
+    function closeKeyModal() {
+      keyModal.classList.remove("open");
+    }
+
+    function saveApiKey() {
+      const rawKey = apiKeyInput.value.trim();
+      if (!rawKey) {
+        keyStatus.style.color = "#ef4444";
+        keyStatus.textContent = "❌ আগে একটি API Key পেস্ট করো!";
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY, rawKey);
+      updateStatusUI();
+      keyStatus.style.color = "#10b981";
+      keyStatus.textContent = "✅ API Key সফলভাবে সেভ হয়েছে!";
+      setTimeout(() => {
+        closeKeyModal();
+      }, 800);
+    }
+
+    async function testApiKey() {
+      const testKey = apiKeyInput.value.trim();
+      if (!testKey) {
+        keyStatus.style.color = "#ef4444";
+        keyStatus.textContent = "❌ টেস্ট করার জন্য আগে API Key পেস্ট করো।";
+        return;
+      }
+
+      keyStatus.style.color = "#fbbf24";
+      keyStatus.textContent = "⏳ কী পরীক্ষা করা হচ্ছে...";
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(testKey)}`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: "Hi" }] }]
+          })
+        });
+
+        const data = await res.json();
+        if (res.ok && data.candidates) {
+          keyStatus.style.color = "#10b981";
+          keyStatus.textContent = "🎉 চমৎকার! এই API Key একদম ঠিকঠাক কাজ করছে। এবার 'সেভ করো' চাপো।";
+        } else {
+          const errMsg = data?.error?.message || "Invalid API Key";
+          keyStatus.style.color = "#ef4444";
+          keyStatus.textContent = "❌ সমস্যা: " + errMsg;
+        }
+      } catch (err) {
+        keyStatus.style.color = "#ef4444";
+        keyStatus.textContent = "❌ ইন্টারনেট বা নেটওয়ার্ক সমস্যা: " + err.message;
+      }
+    }
+
+    function appendMessage(text, type) {
+      const div = document.createElement("div");
+      div.className = "msg " + type;
+      div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return div;
+    }
+
+    function clearChat() {
+      chatHistory = [];
+      chatBox.innerHTML = "";
+      appendMessage("চ্যাট পরিষ্কার করা হয়েছে। নতুন করে প্রশ্ন করো!", "bot");
+    }
+
+    function handleEnter(e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    }
+
+    async function sendMessage() {
+      const text = userInput.value.trim();
+      if (!text) return;
+
+      const apiKey = getSavedKey();
+      if (!apiKey) {
+        appendMessage("⚠️ কোনো API Key সেট করা নেই! ওপরের '⚙️ API Key' বাটনে চেপে কী সেভ করো।", "error");
+        openKeyModal();
+        return;
+      }
+
+      appendMessage(text, "user");
+      userInput.value = "";
+      sendBtn.disabled = true;
+
+      chatHistory.push({
+        role: "user",
+        parts: [{ text: text }]
+      });
+
+      const loadingMsg = appendMessage("Raichu ভাবছে...", "bot");
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{
+                text: "তোমার নাম Raichu। তুমি ব্যবহারকারীর একজন বুদ্ধিমান, বন্ধুত্বপূর্ণ এবং নির্ভরযোগ্য ব্যক্তিগত AI অ্যাসিস্ট্যান্ট। সবসময় পরিষ্কার, সহজ ও প্রাসঙ্গিক বাংলায় উত্তর দেবে।"
+              }]
+            },
+            contents: chatHistory
+          })
+        });
+
+        const data = await response.json();
+        loadingMsg.remove();
+
+        if (!response.ok) {
+          const apiErr = data?.error?.message || "API Key কাজ করছে না।";
+          appendMessage("❌ এরর: " + apiErr + "\n\n(ওপরের '⚙️ API Key' বাটনে গিয়ে নতুন কী সেট করতে পারো)", "error");
+          chatHistory.pop();
+          return;
+        }
+
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "কোনো উত্তর পাওয়া যায়নি।";
+        appendMessage(reply, "bot");
+
+        chatHistory.push({
+          role: "model",
+          parts: [{ text: reply }]
+        });
+
+      } catch (error) {
+        loadingMsg.remove();
+        appendMessage("❌ নেটওয়ার্ক সমস্যা: " + error.message, "error");
+        chatHistory.pop();
+      } finally {
+        sendBtn.disabled = false;
+        userInput.focus();
+      }
+    }
+  </script>
+</body>
+</html>
